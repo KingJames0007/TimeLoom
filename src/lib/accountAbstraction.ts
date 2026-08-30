@@ -1,0 +1,54 @@
+import { SmartAccountInfo, UserOperationLog } from './types';
+
+export const ENTRYPOINT_ADDRESS = '0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789'; // ERC-4337 v0.6 EntryPoint
+export const MOCK_PAYMASTER_ADDRESS = '0x4337000000000000000000000000000000000043';
+export const MOCK_BUNDLER_URL = 'https://api.pimlico.io/v2/sepolia/rpc?apikey=DEMO_KEY';
+
+export function getSmartAccountAddress(eoaAddress: string): string {
+  if (!eoaAddress) return '0x0000000000000000000000000000000000000000';
+  // Deterministic mock Smart Account address generation based on EOA
+  const prefix = eoaAddress.slice(0, 10);
+  const suffix = eoaAddress.slice(-6);
+  return `${prefix}AA4337${suffix}`.toLowerCase();
+}
+
+export function createSmartAccountInfo(eoaOwner: string): SmartAccountInfo {
+  return {
+    eoaOwner,
+    smartAccountAddress: getSmartAccountAddress(eoaOwner),
+    entryPointAddress: ENTRYPOINT_ADDRESS,
+    bundlerUrl: MOCK_BUNDLER_URL,
+    paymasterAddress: MOCK_PAYMASTER_ADDRESS,
+    isSponsored: true,
+    sessionKeyActive: true,
+    sessionKeyExpiry: Math.floor(Date.now() / 1000) + 86400 * 7,
+  };
+}
+
+export function generateUserOperationLog(
+  sender: string,
+  targetMethod: string,
+  isSponsored: boolean = true
+): UserOperationLog {
+  const nonceHex = '0x' + Math.floor(Math.random() * 1000).toString(16);
+  const randomHash = '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  const txHash = '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+  return {
+    hash: randomHash,
+    sender,
+    nonce: nonceHex,
+    initCode: '0x',
+    callData: `0x${targetMethod.slice(0, 8)}...${Math.floor(Math.random() * 1000000).toString(16)}`,
+    callGasLimit: '0x186a0', // 100,000 gas
+    verificationGasLimit: '0x249f0', // 150,000 gas
+    preVerificationGas: '0xc350', // 50,000 gas
+    maxFeePerGas: '0x77359400', // 2 Gwei
+    maxPriorityFeePerGas: '0x3b9aca00', // 1 Gwei
+    paymasterAndData: isSponsored ? `${MOCK_PAYMASTER_ADDRESS}0000000000000000000000000000000000000000` : '0x',
+    status: isSponsored ? 'SPONSORED' : 'EXECUTED',
+    timestamp: Math.floor(Date.now() / 1000),
+    txHash,
+    targetMethod,
+  };
+}
