@@ -15,9 +15,7 @@ class EscrowStore {
   private isInitialized = false;
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      this.loadFromStorage();
-    }
+    // Delay initialization until explicitly called by React to avoid SSR hydration mismatches
   }
 
   public ensureInitialized() {
@@ -30,24 +28,33 @@ class EscrowStore {
 
   private loadFromStorage() {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('timeloom_escrows');
-      if (saved) {
-        try {
-          this.escrows = JSON.parse(saved);
-        } catch {
+      try {
+        const saved = localStorage.getItem('timeloom_escrows');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            this.escrows = parsed;
+          } else {
+            // If empty array, force reset to demo data
+            this.escrows = JSON.parse(JSON.stringify(INITIAL_DEMO_ESCROWS));
+            this.save();
+          }
+        } else {
           this.escrows = JSON.parse(JSON.stringify(INITIAL_DEMO_ESCROWS));
+          this.save();
         }
-      } else {
+      } catch {
         this.escrows = JSON.parse(JSON.stringify(INITIAL_DEMO_ESCROWS));
+        this.save();
       }
 
-      const savedOps = localStorage.getItem('timeloom_userops');
-      if (savedOps) {
-        try {
+      try {
+        const savedOps = localStorage.getItem('timeloom_userops');
+        if (savedOps) {
           this.userOps = JSON.parse(savedOps);
-        } catch {
-          this.userOps = [];
         }
+      } catch {
+        this.userOps = [];
       }
     } else {
       this.escrows = JSON.parse(JSON.stringify(INITIAL_DEMO_ESCROWS));

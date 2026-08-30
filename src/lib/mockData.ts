@@ -10,7 +10,7 @@ export const INITIAL_DEMO_ESCROWS: Escrow[] = [
     description: 'Comprehensive smart contract security audit, gas optimization analysis, and formal verification report for TimeLoom protocol.',
     totalAmount: '1.8',
     gasSponsorPool: '0.05',
-    aaveYieldEarned: '0.0084', // Interest accrued from idle collateral in Aave V3 Vault
+    aaveYieldEarned: '0', // Start at 0 for the live demo!
     currency: 'ETH',
     permit2BatchUsed: true,
     isCompleted: false,
@@ -21,22 +21,21 @@ export const INITIAL_DEMO_ESCROWS: Escrow[] = [
         title: 'Milestone 1: Static Analysis & Slither Audit',
         description: 'Automated vulnerability scanning, initial code review, and issue taxonomy.',
         amount: '0.5',
-        status: MilestoneStatus.APPROVED,
-        submittedAt: Math.floor(Date.now() / 1000) - 86400 * 2,
+        status: MilestoneStatus.PENDING, // Ready for GitHub CI Oracle Demo
+        submittedAt: 0,
         reviewWindow: 120,
-        submissionProof: 'https://ipfs.io/ipfs/QmAuditReportPart1SlitherResults.pdf',
-        gitCommitHash: '8f3a9e2d41b6c7015d9e8024fa8b291c3d70921a',
+        submissionProof: '',
+        gitCommitHash: '',
       },
       {
         id: 1,
         title: 'Milestone 2: Gas Optimization & Architecture Review',
         description: 'Deep dive into ERC-4337 bundler interactions, paymaster verification, and state storage optimization.',
         amount: '0.7',
-        status: MilestoneStatus.SUBMITTED,
-        submittedAt: Math.floor(Date.now() / 1000) - 45,
+        status: MilestoneStatus.PENDING,
+        submittedAt: 0,
         reviewWindow: 90,
-        submissionProof: 'https://github.com/TimeLoom-Audit/gas-optimization-pr/pull/14',
-        gitCommitHash: '3c19a4e87019f2014b2d184a92e105f984a1209b',
+        submissionProof: '',
       },
       {
         id: 2,
@@ -59,7 +58,7 @@ export const INITIAL_DEMO_ESCROWS: Escrow[] = [
     description: 'Implement 1-click EIP-2612 Permit2 signature approval for USDC milestone payments, bypassing standard ERC-20 approve() transactions.',
     totalAmount: '2500.00',
     gasSponsorPool: '50.00',
-    aaveYieldEarned: '18.45', // Aave V3 USDC Yield Interest
+    aaveYieldEarned: '0', // Start at 0 for the demo
     currency: 'USDC',
     permit2BatchUsed: true,
     isCompleted: false,
@@ -85,13 +84,108 @@ export const INITIAL_DEMO_ESCROWS: Escrow[] = [
         submittedAt: Math.floor(Date.now() / 1000) - 3600,
         reviewWindow: 300,
         submissionProof: 'https://github.com/TimeLoom-Audit/multisig-pr/pull/22',
-        disputeReason: 'Client requested extra 2-of-3 multisig verification for security criteria.',
+        disputeReason: 'Client claims code failed security audit; Freelancer claims scope creep.',
         multisigVotes: {
-          client: true,
-          freelancer: false,
-          arbiter: false,
+          client: false, // Client refused payment
+          freelancer: true, // Freelancer wants payment
+          arbiter: false, // Ready for Arbiter demo
         },
       },
     ],
   },
+  {
+    id: 3,
+    clientAddress: '0x90F79bf6EB2c4f870365E785982E1f101E93b906',
+    freelancerAddress: '0x3C44CdD46a935571ed359B6252119A21A1aA7B68',
+    arbiterAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    title: 'DeFi Liquidity Pool Frontend',
+    description: 'React UI for staking and withdrawing from the new liquidity pools.',
+    totalAmount: '0.8',
+    gasSponsorPool: '0.01',
+    aaveYieldEarned: '0',
+    currency: 'ETH',
+    permit2BatchUsed: false,
+    isCompleted: false,
+    createdAt: Math.floor(Date.now() / 1000) - 86400 * 3,
+    milestones: [
+      {
+        id: 0,
+        title: 'Milestone 1: Connect Wallet & Stake UI',
+        description: 'Complete the staking interface with Web3Modal integration.',
+        amount: '0.8',
+        status: MilestoneStatus.SUBMITTED,
+        submittedAt: Math.floor(Date.now() / 1000) - 86400 * 1, // Submitted 1 day ago
+        reviewWindow: 604800, // 7 days review window
+        submissionProof: 'https://github.com/TimeLoom-Demo/defi-frontend/pull/3',
+        gitCommitHash: 'e4d909c290d0fb1ca068ffaddf22cbd0ae41a00a',
+      },
+    ],
+  },
+  {
+    id: 4,
+    clientAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    freelancerAddress: '0x3C44CdD46a935571ed359B6252119A21A1aA7B68',
+    arbiterAddress: '0x90F79bf6EB2c4f870365E785982E1f101E93b906',
+    title: 'Zero-Knowledge Proof Circuit Integration',
+    description: 'Implement snarkjs verifier for private transactions.',
+    totalAmount: '3.5',
+    gasSponsorPool: '0.1',
+    aaveYieldEarned: '0',
+    currency: 'ETH',
+    permit2BatchUsed: true,
+    isCompleted: false,
+    createdAt: Math.floor(Date.now() / 1000) - 86400 * 10,
+    milestones: [
+      {
+        id: 0,
+        title: 'Milestone 1: Circuit Generation Scripts',
+        description: 'Automate circom compilation and witness generation.',
+        amount: '3.5',
+        status: MilestoneStatus.SUBMITTED,
+        submittedAt: Math.floor(Date.now() / 1000) - 10, // Submitted 10 seconds ago
+        reviewWindow: 259200, // 3 days
+        submissionProof: 'https://ipfs.io/ipfs/QmZkProofReportData',
+        gitCommitHash: '',
+      },
+    ],
+  },
+  {
+    id: 5,
+    clientAddress: '0x90F79bf6EB2c4f870365E785982E1f101E93b906',
+    freelancerAddress: '0x3C44CdD46a935571ed359B6252119A21A1aA7B68',
+    arbiterAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    title: 'Cross-Chain Bridge Smart Contracts',
+    description: 'Solidity contracts for locking and minting wrapped assets across EVM chains.',
+    totalAmount: '12000.00',
+    gasSponsorPool: '150.00',
+    aaveYieldEarned: '0',
+    currency: 'USDC',
+    permit2BatchUsed: true,
+    isCompleted: false,
+    createdAt: Math.floor(Date.now() / 1000) - 86400 * 20,
+    milestones: [
+      {
+        id: 0,
+        title: 'Milestone 1: Ethereum Vault Contract',
+        description: 'Vault to lock USDC with LayerZero message passing.',
+        amount: '6000.00',
+        status: MilestoneStatus.AUTO_RELEASED,
+        submittedAt: Math.floor(Date.now() / 1000) - 86400 * 15,
+        reviewWindow: 604800,
+        submissionProof: 'https://etherscan.io/address/0xVault',
+        gitCommitHash: '',
+      },
+      {
+        id: 1,
+        title: 'Milestone 2: Arbitrum Minter Contract',
+        description: 'Minting logic upon receiving cross-chain payload.',
+        amount: '6000.00',
+        status: MilestoneStatus.SUBMITTED,
+        submittedAt: Math.floor(Date.now() / 1000) - 86400 * 2,
+        reviewWindow: 604800,
+        submissionProof: 'https://github.com/TimeLoom-Demo/bridge/pull/44',
+        gitCommitHash: '5e7a9b0c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a',
+      }
+    ],
+  }
 ];
