@@ -104,16 +104,18 @@ TimeLoom/
 ├── contracts/
 │   └── TimeLoomEscrow.sol         # Core escrow & gas sponsorship Solidity contract
 ├── scripts/
-│   └── compile-contracts.js       # Solc compilation script generating JSON artifacts
+│   ├── compile-contracts.js       # Solc compilation script generating JSON artifacts
+│   └── deploy.js                  # Deployment script for local node or Sepolia
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx             # Root layout & Metadata
 │   │   ├── page.tsx               # Main Dashboard dApp
 │   │   ├── providers.tsx          # Wagmi & TanStack Query providers
-│   │   └── globals.css            # Tailwind & custom dark theme styling
+│   │   └── globals.css            # Tailwind & custom warm solar theme styling
 │   ├── components/
 │   │   ├── Navbar.tsx             # Header with persona role switcher & AA status
 │   │   ├── HeroSection.tsx        # Event banner & stats overview
+│   │   ├── StatsSection.tsx       # Protocol metrics ("measured") section
 │   │   ├── EscrowCard.tsx         # Escrow detail card & milestone progress
 │   │   ├── MilestoneTimeline.tsx  # Countdown timers, work submission, AA claims
 │   │   ├── CreateEscrowModal.tsx  # Client escrow creation modal
@@ -141,9 +143,9 @@ TimeLoom/
 * Node.js v18+ or v20+
 * npm or pnpm
 
-#### Installation & Setup
+#### Quick Start (Web App & Demo Mode)
 
-1. **Clone Repository**:
+1. **Clone Repository & Enter Directory**:
    ```bash
    git clone https://github.com/YourRepo/TimeLoom.git
    cd TimeLoom
@@ -159,16 +161,27 @@ TimeLoom/
    npm run compile-contracts
    ```
 
-4. **Environment Setup**:
-   ```bash
-   cp .env.example .env.local
-   ```
-
-5. **Run Local Development Server**:
+4. **Run Local Development Server**:
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+   Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+
+---
+
+#### Optional: Running a Local Ethereum Node & Deploying Contracts
+
+If you want to run a local simulated Ethereum node and deploy the contract:
+
+1. **Start Local Hardhat Node** (in Terminal 1):
+   ```bash
+   npx hardhat node
+   ```
+
+2. **Deploy Smart Contract** (in Terminal 2):
+   ```bash
+   npm run deploy
+   ```
 
 ---
 
@@ -186,7 +199,7 @@ NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS=0x71C7656EC7ab88b098defB751B7401B5f6d8976F
 ### Smart Contracts
 
 * **Contract Name**: `TimeLoomEscrow.sol`
-* **Target Network**: Ethereum Sepolia Testnet / Hardhat Localhost
+* **Target Network**: Ethereum Sepolia Testnet / Hardhat Localhost (`http://127.0.0.1:8545`)
 * **Key Functions**: `createEscrow`, `submitMilestone`, `approveMilestone`, `claimAutoRelease`, `raiseDispute`, `resolveDispute`, `sponsorGasDeposit`.
 
 ---
@@ -197,17 +210,8 @@ NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS=0x71C7656EC7ab88b098defB751B7401B5f6d8976F
 2. Select Escrow #1 (*TimeLoom Web3 dApp Audit*).
 3. Observe Milestone 2 countdown timer (auto-release ready in 45s).
 4. Click **Fast-Forward Deadline** to instantly simulate review deadline expiry.
-5. Click **Claim Auto-Release (Gas Sponsored)**. Observe the confetti celebration and gas reimbursement log in the **ERC-4337 UserOps Inspector**.
+5. Click **Claim Auto-Release ($0 Gas)**. Observe the confetti celebration and gas reimbursement log in the **ERC-4337 UserOps Inspector**.
 6. Switch role to **Client** and click **Create Milestone Escrow** to test new escrow creation.
-
----
-
-### Screenshots
-
-*(Place screenshot images here for presentation deck)*
-* `docs/screenshots/dashboard.png` — Main TimeLoom Dashboard with active escrows
-* `docs/screenshots/milestones.png` — Countdown review timers & sponsored claims
-* `docs/screenshots/smart_account.png` — ERC-4337 UserOp Inspector modal
 
 ---
 
