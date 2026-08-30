@@ -89,8 +89,8 @@ TimeLoom/
 ├── contracts/
 │   └── TimeLoomEscrow.sol         # Self-funding Aave yield, USDC Permit2, 2-of-3 Multisig contract
 ├── scripts/
-│   ├── compile-contracts.js       # Solc viaIR compilation script generating JSON artifacts
-│   ├── deploy.js                  # Deployment script for local node or Sepolia
+│   ├── compile-contracts.mjs      # Solc viaIR compilation script generating JSON artifacts
+│   ├── deploy.mjs                 # Deployment script for local node or Sepolia
 │   ├── auto_release_keeper.py    # Python automated keeper bot script
 │   └── github_webhook_oracle.py   # Python GitHub PR webhook CI oracle script
 ├── venv/                          # Python Virtual Environment

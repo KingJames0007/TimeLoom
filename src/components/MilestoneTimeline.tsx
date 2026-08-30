@@ -13,10 +13,8 @@ import {
   ExternalLink,
   Lock,
   GitMerge,
-  ShieldCheck,
-  Check
+  ShieldCheck
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 
 interface MilestoneTimelineProps {
   escrowId: number;
@@ -39,8 +37,9 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
     return () => clearInterval(timer);
   }, []);
 
-  const triggerConfetti = () => {
+  const triggerConfetti = async () => {
     try {
+      const confetti = (await import('canvas-confetti')).default;
       confetti({
         particleCount: 80,
         spread: 60,

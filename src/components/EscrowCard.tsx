@@ -120,19 +120,19 @@ export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
           <div className="flex items-center gap-1.5 font-mono">
             <User className="w-3.5 h-3.5 text-gray-500" />
             <span className="text-gray-500">Client:</span>
-            <span className="text-gray-900 font-semibold">{escrow.clientAddress.slice(0, 6)}...{escrow.clientAddress.slice(-4)}</span>
+            <span className="text-gray-900 font-semibold">{escrow.clientAddress?.slice(0, 6) || '0x0000'}...{escrow.clientAddress?.slice(-4) || '0000'}</span>
           </div>
 
           <div className="flex items-center gap-1.5 font-mono">
             <Briefcase className="w-3.5 h-3.5 text-[#81B20F]" />
             <span className="text-gray-500">Freelancer Passkey:</span>
-            <span className="text-[#14181E] font-bold">{escrow.freelancerAddress.slice(0, 6)}...{escrow.freelancerAddress.slice(-4)}</span>
+            <span className="text-[#14181E] font-bold">{escrow.freelancerAddress?.slice(0, 6) || '0x0000'}...{escrow.freelancerAddress?.slice(-4) || '0000'}</span>
           </div>
 
           <div className="flex items-center gap-1.5 font-mono">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
             <span className="text-gray-500">2-of-3 Jury Arbiter:</span>
-            <span className="text-gray-800 font-medium">{escrow.arbiterAddress.slice(0, 6)}...{escrow.arbiterAddress.slice(-4)}</span>
+            <span className="text-gray-800 font-medium">{escrow.arbiterAddress?.slice(0, 6) || '0x0000'}...{escrow.arbiterAddress?.slice(-4) || '0000'}</span>
           </div>
         </div>
 

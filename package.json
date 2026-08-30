@@ -2,14 +2,13 @@
   "name": "timeloom",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "compile-contracts": "node scripts/compile-contracts.js",
-    "deploy": "node scripts/deploy.js",
+    "compile-contracts": "node scripts/compile-contracts.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "chain": "hardhat node"
   },
   "dependencies": {
