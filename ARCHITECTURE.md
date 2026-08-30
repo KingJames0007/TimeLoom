@@ -7,22 +7,22 @@ TimeLoom is an autonomous milestone-based escrow platform designed for Ethereum.
 ```mermaid
 flowchart TD
     subgraph Client Experience
-        Client[Client EOA / Passkey] -->|1. Deposit Funds + Gas Pool| EscrowContract[TimeLoomEscrow.sol]
-    </div>
+        Client["Client Wallet"] -->|1. Deposit Funds + Gas Pool| EscrowContract["TimeLoomEscrow Contract"]
+    end
 
     subgraph Freelancer Account Abstraction
-        FreelancerEOA[Freelancer Signer Key] -->|2. Sign UserOp| SmartAccount[Freelancer ERC-4337 Smart Account]
+        FreelancerEOA["Freelancer Signer Key"] -->|2. Sign UserOp| SmartAccount["Freelancer Smart Account"]
         SmartAccount -->|3. Submit Deliverable Proof| EscrowContract
     end
 
     subgraph Auto-Release & Gas Sponsorship Flow
-        ReviewDeadline{Review Deadline Expired?}
-        ReviewDeadline -->|No| ClientReview[Client Approve or Dispute]
-        ReviewDeadline -->|Yes| AutoClaim[Execute claimAutoRelease]
+        ReviewDeadline{"Review Deadline Expired?"}
+        ReviewDeadline -->|No| ClientReview["Client Approve or Dispute"]
+        ReviewDeadline -->|Yes| AutoClaim["Execute claimAutoRelease"]
 
-        AutoClaim -->|4. UserOperation| Bundler[ERC-4337 Bundler]
-        Bundler -->|5. Validate UserOp| EntryPoint[EntryPoint Contract 0x5FF1...2789]
-        EscrowGasPool[Escrow Paymaster Sponsor Pool] -.->|6. Sponsor Gas Fees| EntryPoint
+        AutoClaim -->|4. UserOperation| Bundler["ERC-4337 Bundler"]
+        Bundler -->|5. Validate UserOp| EntryPoint["EntryPoint Contract"]
+        EscrowGasPool["Escrow Paymaster Sponsor Pool"] -.->|6. Sponsor Gas Fees| EntryPoint
         EntryPoint -->|7. Payout Milestone ETH| SmartAccount
     end
 ```

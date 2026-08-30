@@ -62,16 +62,16 @@ ERC-4337 Account Abstraction provides concrete utility in TimeLoom:
 
 ```mermaid
 flowchart LR
-    Client[Client EOA / Smart Wallet] -->|1. Create Escrow & Gas Pool| EscrowContract[TimeLoom Escrow Contract]
-    Freelancer[Freelancer Smart Account] -->|2. Submit Deliverable Work| EscrowContract
+    Client["Client Wallet"] -->|1. Create Escrow & Gas Pool| EscrowContract["TimeLoom Escrow Contract"]
+    Freelancer["Freelancer Smart Account"] -->|2. Submit Deliverable Work| EscrowContract
     
     subgraph Account Abstraction Layer
-        Freelancer -->|3. Signed UserOperation| Bundler[ERC-4337 Bundler]
-        Bundler -->|4. Validate & Bundle| EntryPoint[EntryPoint 0x5FF1...2789]
-        Paymaster[Escrow Paymaster Gas Pool] -.->|5. Sponsor Gas Reimbursement| EntryPoint
+        Freelancer -->|3. Signed UserOperation| Bundler["ERC-4337 Bundler"]
+        Bundler -->|4. Validate & Bundle| EntryPoint["EntryPoint Contract"]
+        Paymaster["Escrow Paymaster Pool"] -.->|5. Sponsor Gas Reimbursement| EntryPoint
     end
 
-    EntryPoint -->|6. Execute claimAutoRelease()| EscrowContract
+    EntryPoint -->|6. Execute claimAutoRelease| EscrowContract
     EscrowContract -->|7. Payout Milestone ETH| Freelancer
 ```
 
@@ -91,9 +91,10 @@ flowchart LR
 ### Tech Stack
 
 * **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide Icons, Canvas Confetti
-* **Ethereum & Web3**: Viem, Wagmi, Ethers, Hardhat, Solc
+* **Ethereum & Web3**: Viem, Wagmi, Ethers, Hardhat, Solc, Web3.py
 * **Smart Contracts**: Solidity 0.8.24 (`TimeLoomEscrow.sol`)
 * **Account Abstraction**: ERC-4337 EntryPoint (`0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789`), Pimlico / Biconomy Bundler integration, Verifying Paymaster Gas Pool pattern
+* **Off-Chain Automation**: Python Virtual Environment (`venv`) with `auto_release_keeper.py` bot
 
 ---
 
@@ -105,7 +106,10 @@ TimeLoom/
 │   └── TimeLoomEscrow.sol         # Core escrow & gas sponsorship Solidity contract
 ├── scripts/
 │   ├── compile-contracts.js       # Solc compilation script generating JSON artifacts
-│   └── deploy.js                  # Deployment script for local node or Sepolia
+│   ├── deploy.js                  # Deployment script for local node or Sepolia
+│   └── auto_release_keeper.py    # Python automated keeper bot script
+├── venv/                          # Python Virtual Environment
+├── requirements.txt               # Python dependencies (web3, eth-account, etc.)
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx             # Root layout & Metadata
@@ -141,13 +145,14 @@ TimeLoom/
 
 #### Prerequisites
 * Node.js v18+ or v20+
+* Python 3.10+
 * npm or pnpm
 
 #### Quick Start (Web App & Demo Mode)
 
 1. **Clone Repository & Enter Directory**:
    ```bash
-   git clone https://github.com/YourRepo/TimeLoom.git
+   git clone https://github.com/KingJames0007/TimeLoom.git
    cd TimeLoom
    ```
 
@@ -166,6 +171,34 @@ TimeLoom/
    npm run dev
    ```
    Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+
+---
+
+#### Python Virtual Environment & Keeper Bot Setup
+
+To set up the Python `venv` and run the automated keeper bot:
+
+1. **Create & Activate Virtual Environment**:
+   ```bash
+   # Create venv
+   python -m venv venv
+
+   # Activate venv (Windows PowerShell)
+   .\venv\Scripts\Activate.ps1
+
+   # Activate venv (Linux / macOS)
+   source venv/bin/activate
+   ```
+
+2. **Install Python Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Run Off-Chain Auto-Release Keeper Bot**:
+   ```bash
+   python scripts/auto_release_keeper.py
+   ```
 
 ---
 

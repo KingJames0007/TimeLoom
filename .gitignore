@@ -2,6 +2,12 @@
 node_modules/
 .pnpm-store/
 
+# Python Virtual Environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
 # Next.js build output
 .next/
 out/
