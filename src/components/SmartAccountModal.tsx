@@ -3,7 +3,7 @@
 import React from 'react';
 import { escrowStore } from '@/lib/escrowStore';
 import { createSmartAccountInfo } from '@/lib/accountAbstraction';
-import { X, Cpu, Shield, Key, Terminal, ArrowUpRight } from 'lucide-react';
+import { X, Cpu, Shield, Key, Terminal, ArrowUpRight, Lock, Fingerprint, TrendingUp } from 'lucide-react';
 
 interface SmartAccountModalProps {
   isOpen: boolean;
@@ -25,16 +25,16 @@ export function SmartAccountModal({ isOpen, onClose }: SmartAccountModalProps) {
         <div className="flex items-center justify-between pb-4 border-b border-[#E5E0D8]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#14181E] text-[#B8F028] flex items-center justify-center font-bold">
-              <Cpu className="w-5 h-5" />
+              <Fingerprint className="w-6 h-6 text-[#B8F028]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-extrabold text-[#14181E]">ERC-4337 Smart Account Inspector</h3>
+                <h3 className="text-lg font-extrabold text-[#14181E]">ERC-4337 Passkey & WebAuthn Inspector</h3>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#B8F028] text-[#14181E]">
-                  Gas Sponsored
+                  FaceID / TouchID Active
                 </span>
               </div>
-              <p className="text-xs text-gray-600">Programmable logic, gas abstraction, and UserOperations queue</p>
+              <p className="text-xs text-gray-600">Native WebAuthn biometrics, EIP-2612 Permit2 batching, and UserOps m-of-n queue</p>
             </div>
           </div>
           <button
@@ -50,43 +50,43 @@ export function SmartAccountModal({ isOpen, onClose }: SmartAccountModalProps) {
           
           <div className="p-4.5 rounded-2xl bg-white border border-[#E5E0D8] space-y-2 shadow-sm">
             <div className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-gray-500" /> EOA Signer Key
+              <Fingerprint className="w-4 h-4 text-purple-600" /> Biometric Passkey Credential (P-256 Curve)
             </div>
             <div className="font-mono text-xs text-gray-900 bg-[#F5F2EB] p-2.5 rounded-xl border border-[#DDD5C4] break-all font-semibold">
-              {aaInfo.eoaOwner}
+              {aaInfo.passkeyCredentialId}
             </div>
             <p className="text-[11px] text-gray-500 font-medium">
-              Signs user intents without holding native ETH gas funds.
+              Web2 gig workers log in via FaceID / TouchID. Zero seed phrases required.
             </p>
           </div>
 
           <div className="p-4.5 rounded-2xl bg-[#14181E] text-white border border-gray-800 space-y-2 shadow-sm">
             <div className="text-xs font-bold text-[#B8F028] uppercase tracking-wider flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#B8F028]" /> Smart Account Contract
+              <Shield className="w-3.5 h-3.5 text-[#B8F028]" /> Smart Account Contract Address
             </div>
             <div className="font-mono text-xs text-[#B8F028] bg-gray-950 p-2.5 rounded-xl border border-gray-800 break-all font-bold">
               {aaInfo.smartAccountAddress}
             </div>
             <p className="text-[11px] text-gray-400 font-medium">
-              Executes milestone claims, auto-releases, and receives escrow payouts.
+              Executes milestone claims, Aave yield gas sponsorship, and USDC transfers.
             </p>
           </div>
 
         </div>
 
-        {/* ERC-4337 System Specs */}
+        {/* ERC-4337 & Aave System Specs */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-3 rounded-2xl bg-white border border-[#E5E0D8]">
             <div className="text-[10px] text-gray-500 uppercase font-bold">EntryPoint</div>
             <div className="font-mono text-[11px] text-gray-900 truncate mt-0.5 font-semibold">{aaInfo.entryPointAddress}</div>
           </div>
           <div className="p-3 rounded-2xl bg-white border border-[#E5E0D8]">
-            <div className="text-[10px] text-gray-500 uppercase font-bold">Paymaster</div>
-            <div className="font-mono text-[11px] text-[#81B20F] truncate mt-0.5 font-bold">Escrow Sponsor Pool</div>
+            <div className="text-[10px] text-gray-500 uppercase font-bold">Gas Sponsor</div>
+            <div className="font-mono text-[11px] text-[#81B20F] truncate mt-0.5 font-bold">Aave V3 Yield Pool</div>
           </div>
           <div className="p-3 rounded-2xl bg-white border border-[#E5E0D8]">
-            <div className="text-[10px] text-gray-500 uppercase font-bold">Bundler RPC</div>
-            <div className="font-mono text-[11px] text-gray-900 truncate mt-0.5 font-semibold">Pimlico / Sepolia</div>
+            <div className="text-[10px] text-gray-500 uppercase font-bold">Permit2 Engine</div>
+            <div className="font-mono text-[11px] text-cyan-700 truncate mt-0.5 font-semibold">EIP-2612 1-Click Signature</div>
           </div>
         </div>
 
@@ -109,11 +109,18 @@ export function SmartAccountModal({ isOpen, onClose }: SmartAccountModalProps) {
                 <div key={idx} className="p-3 rounded-2xl bg-white border border-[#E5E0D8] font-mono text-xs space-y-1.5">
                   <div className="flex items-center justify-between text-gray-900">
                     <span className="font-bold text-[#14181E]">{op.targetMethod}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      op.status === 'SPONSORED' ? 'bg-[#B8F028] text-[#14181E]' : 'bg-gray-200 text-gray-800'
-                    }`}>
-                      {op.status}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {op.permit2Signed && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-900">
+                          EIP-2612 Permit2
+                        </span>
+                      )}
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        op.status === 'SPONSORED' ? 'bg-[#B8F028] text-[#14181E]' : 'bg-gray-200 text-gray-800'
+                      }`}>
+                        {op.status}
+                      </span>
+                    </div>
                   </div>
                   <div className="text-[11px] text-gray-600 flex flex-wrap items-center justify-between gap-2">
                     <span>Sender: <strong className="text-gray-900">{op.sender.slice(0, 8)}...{op.sender.slice(-4)}</strong></span>

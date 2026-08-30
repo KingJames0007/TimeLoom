@@ -4,42 +4,25 @@
 **TimeLoom**
 
 ### One-Line Pitch
-Milestone-based Ethereum escrow where unreviewed deliverables auto-release on deadline and freelancer gas fees are 100% sponsored via Account Abstraction.
+Self-funding milestone escrow where idle client deposits earn Aave V3 yield to sponsor freelancer gas fees, featuring 1-click USDC Permit2 batching, Passkey FaceID logins, GitHub CI Oracles, and 2-of-3 Multisig Jury Arbitration.
 
-### Problem
-1. **Client Abandonment**: Freelancers complete work, but clients delay manual approvals indefinitely.
-2. **Gas Fee Friction**: Freelancers receiving crypto payouts often lack native ETH gas to interact with contracts.
-3. **Dispute Chaos**: Lack of structured time-windows leads to messy multi-party disputes.
+### 5 Core Innovations & Judge Impact
 
-### Solution
-* **Single-Deposit Escrow Vault**: Client deposits milestone funds + a gas sponsor pool once upfront.
-* **Deadline Auto-Release**: Deliverables auto-release if the client fails to review within the review window.
-* **Sponsored UserOperations**: Freelancer claims are 100% gas-sponsored via ERC-4337 Paymaster pools.
+1. 📈 **Aave V3 Self-Funding Yield**: Capital efficiency turns idle milestone collateral into continuous Paymaster gas sponsorship.
+2. 💵 **USDC + EIP-2612 Permit2 Batching**: Eliminates `approve()` transactions via single-signature UserOperation batching.
+3. 🔑 **Passkey / WebAuthn Biometrics**: FaceID / TouchID onboarding creates $0 balance smart accounts with zero seed phrases.
+4. 🤖 **GitHub CI Webhook Oracle**: PR merged events auto-trigger deliverable submission with Git commit hash verification.
+5. 🛡️ **Decentralized 2-of-3 Multisig**: Multi-party jury arbitration prevents unilateral admin or client slashing abuse.
 
-### Target Users
-* Web3 Freelancers & Contractors
-* Hackathons & Grant Programs
-* Decentralized Autonomous Organizations (DAOs) outsourcing development tasks
-
-### Why Ethereum?
-* Smart contract escrow guarantees non-custodial custody of funds.
-* Immutable audit trail for work deliverable submission proofs.
-
-### Why Account Abstraction?
-* **Eliminates Gas Friction**: Freelancers claim payouts without acquiring testnet or mainnet ETH first.
-* **Batch Operations**: Clients setup escrows and sponsor pools in a single transaction.
-
-### Main Innovation
-Integrating **escrow-funded Paymaster gas pools** directly into time-locked milestone contracts, so the client's upfront deposit pays for both the work AND the freelancer's transaction fees to claim it.
-
-### Demo Flow Highlights
-1. Review active escrows and countdown timers.
-2. Submit deliverable proof as Freelancer.
-3. Fast-forward review deadline timer for presentation.
+### Demo Highlights
+1. Click `+ Aave Yield` to stream interest into the Escrow Paymaster Gas Pool.
+2. Create USDC escrow using EIP-2612 1-click Permit2 signature.
+3. Observe GitHub CI Oracle verified commit hash (`8f3a9e2d`).
 4. Execute gas-sponsored auto-release claim with confetti feedback.
-5. Inspect live ERC-4337 UserOps stream in the inspector modal.
+5. Cast 2-of-3 multisig arbitration vote.
+6. Inspect Passkey WebAuthn P-256 credentials in the inspector modal.
 
-### Event Context
+### Built During
 **ROAD TO DEVCON – IIITN EDITION**  
 Ethereum Research Workshop & Builders Lab  
 IIIT Nagpur × Bhaisaaab  

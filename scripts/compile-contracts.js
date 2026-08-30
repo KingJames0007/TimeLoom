@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function compile() {
-  console.log('Compiling TimeLoomEscrow.sol...');
+  console.log('Compiling TimeLoomEscrow.sol with optimizer & viaIR...');
   const contractPath = path.join(__dirname, '../contracts/TimeLoomEscrow.sol');
   const source = fs.readFileSync(contractPath, 'utf8');
 
@@ -19,6 +19,11 @@ async function compile() {
       },
     },
     settings: {
+      viaIR: true,
+      optimizer: {
+        enabled: true,
+        runs: 200,
+      },
       outputSelection: {
         '*': {
           '*': ['abi', 'evm.bytecode'],

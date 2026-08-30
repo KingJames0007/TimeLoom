@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { escrowStore } from '@/lib/escrowStore';
-import { X, Plus, Trash2, Shield, Fuel, Sparkles, ArrowUpRight } from 'lucide-react';
+import { CurrencyType } from '@/lib/types';
+import { X, Plus, Trash2, Fuel, Sparkles, ArrowUpRight, Lock, TrendingUp } from 'lucide-react';
 
 interface CreateEscrowModalProps {
   isOpen: boolean;
@@ -20,18 +21,20 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [freelancerAddress, setFreelancerAddress] = useState('0x3C44CdD46a935571ed359B6252119A21A1aA7B68');
-  const [gasSponsorPool, setGasSponsorPool] = useState('0.05');
+  const [currency, setCurrency] = useState<CurrencyType>('USDC');
+  const [gasSponsorPool, setGasSponsorPool] = useState('50.00');
+  const [permit2Batch, setPermit2Batch] = useState(true);
   const [milestones, setMilestones] = useState<MilestoneInput[]>([
     {
       title: 'Milestone 1: Prototype Deliverable',
       description: 'Initial implementation and core functionality demo.',
-      amount: '0.5',
+      amount: '1200.00',
       reviewWindowMinutes: 2,
     },
     {
       title: 'Milestone 2: Final Audit & Polish',
       description: 'Security testing and production deployment signoff.',
-      amount: '0.8',
+      amount: '1300.00',
       reviewWindowMinutes: 5,
     },
   ]);
@@ -44,7 +47,7 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
       {
         title: `Milestone ${milestones.length + 1}`,
         description: '',
-        amount: '0.2',
+        amount: currency === 'USDC' ? '500.00' : '0.2',
         reviewWindowMinutes: 3,
       },
     ]);
@@ -61,15 +64,15 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
     setMilestones(updated);
   };
 
-  const totalEthCost = (
+  const totalCost = (
     milestones.reduce((acc, m) => acc + parseFloat(m.amount || '0'), 0) + parseFloat(gasSponsorPool || '0')
-  ).toFixed(4);
+  ).toFixed(2);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !freelancerAddress.trim()) return;
 
-    escrowStore.createEscrow(title, description, freelancerAddress, milestones, gasSponsorPool);
+    escrowStore.createEscrow(title, description, freelancerAddress, milestones, gasSponsorPool, currency, permit2Batch);
     onClose();
   };
 
@@ -84,8 +87,8 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-extrabold text-[#14181E]">Create Milestone Escrow</h3>
-              <p className="text-xs text-gray-600">Fund once. Auto-release unreviewed milestones on deadline.</p>
+              <h3 className="text-lg font-extrabold text-[#14181E]">Create Self-Funding Escrow</h3>
+              <p className="text-xs text-gray-600">Idle collateral earns Aave V3 yield to sponsor freelancer gas fees.</p>
             </div>
           </div>
           <button
@@ -99,7 +102,59 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
           
+          {/* Title & Description */}
           <div className="space-y-4">
+            
+            {/* Currency Selector & EIP-2612 Toggle */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-2xl border border-[#E5E0D8]">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  Escrow Currency
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrency('USDC');
+                      setGasSponsorPool('50.00');
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
+                      currency === 'USDC' ? 'bg-[#14181E] text-white shadow-sm' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    USDC (Stablecoin)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrency('ETH');
+                      setGasSponsorPool('0.05');
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
+                      currency === 'ETH' ? 'bg-[#14181E] text-white shadow-sm' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    Native ETH
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <Lock className="w-3.5 h-3.5 text-cyan-600" /> 1-Click EIP-2612 Permit2
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer mt-2 text-xs font-bold text-gray-800">
+                  <input
+                    type="checkbox"
+                    checked={permit2Batch}
+                    onChange={(e) => setPermit2Batch(e.target.checked)}
+                    className="w-4 h-4 rounded text-[#14181E] focus:ring-0"
+                  />
+                  <span>Batch Permit + CreateEscrow in 1 signature</span>
+                </label>
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                 Escrow Title
@@ -130,7 +185,7 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Freelancer Smart Account Address
+                  Freelancer Passkey Address
                 </label>
                 <input
                   type="text"
@@ -143,7 +198,7 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
 
               <div>
                 <label className="block text-xs font-bold text-[#81B20F] uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <Fuel className="w-3.5 h-3.5 text-[#81B20F]" /> Gas Sponsor Pool (ETH)
+                  <TrendingUp className="w-3.5 h-3.5 text-[#81B20F]" /> Initial Gas Pool ({currency})
                 </label>
                 <input
                   type="number"
@@ -200,7 +255,7 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Amount (ETH)"
+                      placeholder={`Amount (${currency})`}
                       value={m.amount}
                       onChange={(e) => handleMilestoneChange(idx, 'amount', e.target.value)}
                       className="px-3 py-2 rounded-xl bg-[#F5F2EB] border border-[#DDD5C4] text-xs font-mono font-bold text-gray-900"
@@ -234,8 +289,8 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
           {/* Footer Total Summary & Deposit CTA */}
           <div className="pt-4 border-t border-[#E5E0D8] flex items-center justify-between gap-4">
             <div>
-              <div className="text-[10px] uppercase text-gray-500 font-bold">Total Deposit</div>
-              <div className="text-2xl font-extrabold text-[#14181E] font-mono">{totalEthCost} ETH</div>
+              <div className="text-[10px] uppercase text-gray-500 font-bold">Total Escrow Capital</div>
+              <div className="text-2xl font-extrabold text-[#14181E] font-mono">{totalCost} {currency}</div>
             </div>
 
             <div className="flex items-center gap-3">
@@ -248,9 +303,9 @@ export function CreateEscrowModal({ isOpen, onClose }: CreateEscrowModalProps) {
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-full bg-[#B8F028] hover:bg-[#aae41b] text-[#14181E] text-xs font-extrabold shadow-md transition-all flex items-center gap-1.5"
+                className="px-6 py-2.5 rounded-full bg-[#B8F028] hover:bg-[#aae41b] text-[#14181E] text-xs font-extrabold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <span>Fund & Initialize Escrow</span>
+                <span>1-Click Sign & Initialize</span>
                 <ArrowUpRight className="w-4 h-4 stroke-[3]" />
               </button>
             </div>

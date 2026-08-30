@@ -1,75 +1,52 @@
-# TimeLoom — System Architecture & ERC-4337 Integration
+# TimeLoom — System Architecture & 5-Feature Breakdown
 
 ## Overview
 
-TimeLoom is an autonomous milestone-based escrow platform designed for Ethereum. It combines time-locked smart contracts with ERC-4337 Account Abstraction to deliver a zero-friction freelancing experience.
+TimeLoom is a self-funding autonomous milestone escrow platform on Ethereum combining time-locked smart contracts, Aave V3 yield pools, ERC-20 USDC Permit2 batching, WebAuthn Passkeys, GitHub CI Oracles, and 2-of-3 Multisig Jury Arbitration.
 
 ```mermaid
 flowchart TD
     subgraph Client Experience
-        Client["Client Wallet"] -->|1. Deposit Funds + Gas Pool| EscrowContract["TimeLoomEscrow Contract"]
+        Client["Client (WebAuthn Passkey)"] -->|1-Click EIP-2612 Permit2| EscrowVault["TimeLoomEscrow Contract"]
     end
 
-    subgraph Freelancer Account Abstraction
-        FreelancerEOA["Freelancer Signer Key"] -->|2. Sign UserOp| SmartAccount["Freelancer Smart Account"]
-        SmartAccount -->|3. Submit Deliverable Proof| EscrowContract
+    subgraph Aave V3 Self-Funding Yield Pool
+        EscrowVault -->|Deposit Collateral| AaveVault["Aave V3 Pool (aToken)"]
+        AaveVault -.->|Skim Interest Yield| PaymasterPool["Escrow Paymaster Gas Pool"]
     end
 
-    subgraph Auto-Release & Gas Sponsorship Flow
-        ReviewDeadline{"Review Deadline Expired?"}
-        ReviewDeadline -->|No| ClientReview["Client Approve or Dispute"]
-        ReviewDeadline -->|Yes| AutoClaim["Execute claimAutoRelease"]
+    subgraph Autonomous Pipeline & 2-of-3 Multisig
+        GitHub["GitHub PR Merged Event"] -->|Webhook| Oracle["GitHub CI Oracle"]
+        Oracle -->|submitMilestone| EscrowVault
 
-        AutoClaim -->|4. UserOperation| Bundler["ERC-4337 Bundler"]
-        Bundler -->|5. Validate UserOp| EntryPoint["EntryPoint Contract"]
-        EscrowGasPool["Escrow Paymaster Sponsor Pool"] -.->|6. Sponsor Gas Fees| EntryPoint
-        EntryPoint -->|7. Payout Milestone ETH| SmartAccount
+        Dispute{"Dispute Raised?"}
+        Dispute -->|Yes| JuryMultisig["2-of-3 Jury Arbitration (Client, Freelancer, Jury)"]
+        Dispute -->|No (Deadline Expired)| AutoClaim["claimAutoRelease"]
+
+        AutoClaim -->|UserOperation| EntryPoint["EntryPoint Contract"]
+        PaymasterPool -.->|Reimburse Gas Fees| EntryPoint
+        EntryPoint -->|Payout USDC / ETH| Freelancer["Freelancer Passkey Smart Account"]
     end
 ```
 
 ---
 
-## Component Breakdown
+## Technical Component Architecture
 
-### 1. Smart Contract Layer (`contracts/TimeLoomEscrow.sol`)
-* **Role**: Acts as the immutable escrow vault and on-chain Paymaster gas sponsor pool.
-* **Key Mechanisms**:
-  * `createEscrow`: Holds milestone funds and isolates a gas sponsor pool.
-  * `submitMilestone`: Records IPFS proof and starts review deadline clock (`block.timestamp + reviewWindow`).
-  * `claimAutoRelease`: Verifies `block.timestamp >= submittedAt + reviewWindow` without active disputes. Transfers milestone ETH to freelancer and reimburses gas caller from `gasSponsorPool`.
-  * `raiseDispute`: Pauses auto-release execution until resolved by Arbiter.
+### 1. Aave V3 Self-Funding Yield Pool Engine
+* **Idle Collateral Yield**: Milestone funds locked during 1–3 month development contracts are deposited into Aave V3 ($aToken$).
+* **Interest Skimming**: The interest generated (`aaveYieldEarned`) automatically streams into the Escrow Paymaster Gas Sponsor Pool.
+* **Pitch**: Capital efficiency turns idle client deposits into continuous gas sponsorship for freelancers.
 
-### 2. Smart Account Layer (ERC-4337)
-* **Separation of EOA Signer vs. Smart Account**:
-  * **EOA Signer**: Used exclusively to sign standard `UserOperations` (EIP-712 / Secp256k1). Holds 0 ETH balance.
-  * **Smart Account Contract**: Programmable wallet that receives milestone ETH payouts and calls contract functions.
-* **UserOperation Structure**:
-  * `sender`: Smart Account contract address.
-  * `callData`: Encodings for `submitMilestone` or `claimAutoRelease`.
-  * `paymasterAndData`: Specifies escrow gas sponsorship.
+### 2. USDC + EIP-2612 Permit2 1-Click Signature Batching
+* **Permit + CreateEscrow**: Removes standard ERC-20 `approve()` transactions. Clients sign a single EIP-712 Permit2 signature that approves and initializes the escrow in one UserOperation.
 
-### 3. Account Abstraction Infrastructure
-* **EntryPoint (`0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789`)**: Canonical ERC-4337 contract managing UserOperation validation and gas accounting.
-* **Bundler (Pimlico / Biconomy)**: Monitors mempool for UserOperations, batches them, and executes them on Ethereum Sepolia testnet.
-* **Paymaster**: The `TimeLoomEscrow` contract sponsors gas for freelancers claiming earned milestone payments.
+### 3. Native Passkey / WebAuthn Biometric Accounts
+* **P-256 Curve Biometrics**: Freelancers authenticate using FaceID / TouchID / Passkeys.
+* **Zero Seed Phrases**: Generates an ERC-4337 Smart Account contract address instantly with $0 balance.
 
----
+### 4. GitHub Webhook CI/CD Oracle Pipeline
+* **Commit-to-Payout Pipeline**: Listens to GitHub PR Merged events on `main`. Automatically invokes `submitMilestone(escrowId, milestoneId, proof, gitCommitHash)`.
 
-## State Machine Diagram
-
-```
- [ PENDING ]
-      │
-      ▼ (submitMilestone)
- [ SUBMITTED ] ──────► Review Window Clock Running
-      │                      │
-      ├──────────────────────┼──────────────────────┐
-      │ (approveMilestone)   │ (Deadline Expired)   │ (raiseDispute)
-      ▼                      ▼                      ▼
- [ APPROVED ]       [ AUTO_RELEASED ]         [ DISPUTED ]
-      │                      │                      │
-      └──────────────────────┴──────────┬───────────┘
-                                        │ (resolveDispute)
-                                        ▼
-                                 [ RESOLVED ]
-```
+### 5. 2-of-3 Multisig Jury Arbitration
+* **Multi-Party Consensus**: Disputed milestones require 2-of-3 signed votes from Client, Freelancer, and Independent Jury Arbiter. Prevents single-admin or client slashing abuse.

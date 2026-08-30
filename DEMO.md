@@ -1,4 +1,4 @@
-# TimeLoom — 2-Minute Hackathon Demo Script
+# TimeLoom — 2-Minute Hackathon Presentation Script
 
 **Event**: ROAD TO DEVCON – IIITN EDITION  
 **Organizers**: IIIT Nagpur × Bhaisaaab  
@@ -7,34 +7,19 @@
 
 ## 2-Minute Demo Script
 
-### 0:00 – 0:20 | Problem Statement
-> *"Hello judges! Freelancers in Web3 face two massive headaches: clients who disappear after work is submitted, leaving funds locked forever, and freelancers who can't even claim their earned funds because they don't have ETH for gas fees. Today we present **TimeLoom**."*
+### 0:00 – 0:20 | The Problem & Aave Self-Funding Solution
+> *"Hello judges! Web3 freelancing has 3 major flaws: clients hate paying extra ETH surcharges for gas, standard ERC-20 approval flows are painful, and idle escrowed funds earn 0 interest. Today we present **TimeLoom**."*
 
-### 0:20 – 0:40 | Product Overview
-> *"TimeLoom is an autonomous milestone escrow protocol where clients fund upfront. When freelancers submit work, a review window deadline starts. If the client doesn't review in time, the funds **auto-release** to the freelancer. And thanks to **ERC-4337 Account Abstraction**, the gas fee for claiming is 100% sponsored from the escrow's gas pool!"*
+> *"TimeLoom introduces **Self-Funding Escrows**: idle client deposits earn interest in **Aave V3 yield pools**, which automatically streams into the Paymaster gas sponsor pool!"*
 
-### 0:40 – 1:30 | Live Demonstration
-1. **Show Dashboard**: *"Here we see Escrow #1, 'TimeLoom Web3 dApp Audit', funded with 1.8 ETH and a 0.05 ETH gas sponsor pool."*
-2. **Review Countdown**: *"Notice Milestone 2 is currently SUBMITTED. The review deadline timer is actively counting down."*
-3. **Simulate Deadline Expiry**: *"Let's click 'Fast-Forward Deadline' to simulate the client missing the review window."*
-4. **Trigger Gas-Sponsored Claim**: *"The button immediately turns into 'Claim Auto-Release (Gas Sponsored)'. We click it—boom! Confetti celebration! The 0.7 ETH is released to the freelancer's Smart Account, and the gas fee was 100% reimbursed."*
-5. **Inspect UserOp Inspector**: *"We open the ERC-4337 Inspector modal. Here you see the exact UserOperation hash, nonce, EntryPoint target, and Paymaster sponsorship status."*
+### 0:20 – 0:50 | USDC Permit2 & Passkey Biometrics
+> *"Notice Escrow #2: It uses **USDC stablecoins** with **1-click EIP-2612 Permit2 batching**—no separate `approve()` transaction required! And freelancers log in using native **Passkeys (FaceID / TouchID)**—zero seed phrases, zero crypto setup!"*
 
-### 1:30 – 1:50 | Account Abstraction Value Add
-> *"Notice what just happened: The freelancer did not hold native Sepolia ETH in their wallet, nor did they sign complex gas approvals. Account Abstraction made the blockchain completely invisible while keeping the escrow 100% non-custodial and trustless."*
+### 0:50 – 1:30 | GitHub CI Oracle & 2-of-3 Multisig Demo
+1. **Simulate Aave Yield**: *"Click '+ Aave Yield' on Escrow #1—watch interest accrue live and stream into the Paymaster gas pool!"*
+2. **GitHub CI Oracle**: *"On Milestone 1, observe the 'GitHub CI Oracle' badge: when a PR merges on GitHub, our Python oracle automatically submits the deliverable with the Git commit hash."*
+3. **Claim Auto-Release**: *"Click 'Claim Auto-Release ($0 Gas)'—confetti celebration! The payout is released, and gas is 100% reimbursed by Aave interest."*
+4. **2-of-3 Multisig Jury**: *"On Escrow #2 (Disputed), click 'Cast Vote as Arbiter' to demonstrate 2-of-3 consensus arbitration!"*
 
-### 1:50 – 2:00 | Future Roadmap & Conclusion
-> *"In production, Chainlink Automation Keepers will trigger these auto-releases autonomously off-chain. TimeLoom makes Web3 freelancing fair, automated, and gas-free. Thank you!"*
-
----
-
-## Demo Prerequisites & Setup
-
-* **Local App URL**: `http://localhost:3000`
-* **Testnet**: Ethereum Sepolia Testnet / Hardhat Localhost
-* **EntryPoint Address**: `0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789`
-
-## Backup Plan
-If testnet RPC is congested or offline during presentation:
-* TimeLoom features an **Instant Local Storage State Fallback** with simulated UserOp generation.
-* The complete UI flow, countdown timers, confetti feedback, and UserOp inspector run 100% deterministically offline without network failure risks.
+### 1:30 – 2:00 | Conclusion & Impact
+> *"TimeLoom turns idle client deposits into continuous gas sponsorship, replaces seed phrases with Passkeys, and automates Web3 freelancing from commit to payout. Thank you!"*

@@ -12,7 +12,9 @@ import {
   FastForward, 
   ExternalLink,
   Lock,
-  ArrowRight
+  GitMerge,
+  ShieldCheck,
+  Check
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -52,13 +54,13 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
   const handleApprove = (mId: number) => {
     escrowStore.approveMilestone(escrowId, mId);
     triggerConfetti();
-    if (onToast) onToast(`Milestone #${mId + 1} approved & ETH released to freelancer!`);
+    if (onToast) onToast(`Milestone #${mId + 1} approved & funds released!`);
   };
 
   const handleAutoRelease = (mId: number) => {
     escrowStore.autoReleaseMilestone(escrowId, mId);
     triggerConfetti();
-    if (onToast) onToast(`Milestone #${mId + 1} auto-released! Gas fee 100% reimbursed via Paymaster.`);
+    if (onToast) onToast(`Milestone #${mId + 1} auto-released! Gas 100% sponsored by Aave Yield.`);
   };
 
   const handleSubmitWork = (mId: number) => {
@@ -74,17 +76,22 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
     escrowStore.raiseDispute(escrowId, mId, disputeReasonInput.trim());
     setDisputingMilestoneId(null);
     setDisputeReasonInput('');
-    if (onToast) onToast(`Dispute raised on Milestone #${mId + 1}. Auto-release paused.`);
+    if (onToast) onToast(`Dispute raised on Milestone #${mId + 1}. 2-of-3 Multisig Jury Voting opened.`);
+  };
+
+  const handleVoteMultisig = (mId: number) => {
+    escrowStore.voteMultisig(escrowId, mId, role);
+    if (onToast) onToast(`Cast 2-of-3 Multisig arbitration vote as ${role}!`);
+  };
+
+  const handleGitHubOracleMerge = (mId: number) => {
+    escrowStore.triggerGitHubCIOracle(escrowId, mId);
+    if (onToast) onToast(`GitHub Webhook CI/CD Oracle merged PR -> auto-submitted milestone deliverable!`);
   };
 
   const handleFastForward = (mId: number) => {
     escrowStore.fastForwardDeadline(escrowId, mId);
-    if (onToast) onToast(`Fast-forwarded deadline for Milestone #${mId + 1}! Review window expired.`);
-  };
-
-  const handleResolve = (mId: number, decision: 'FREELANCER' | 'CLIENT' | 'SPLIT') => {
-    escrowStore.resolveDispute(escrowId, mId, decision);
-    if (onToast) onToast(`Arbiter resolved dispute on Milestone #${mId + 1}: ${decision}`);
+    if (onToast) onToast(`Fast-forwarded review window for Milestone #${mId + 1}!`);
   };
 
   return (
@@ -99,6 +106,9 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
         const reviewDeadline = m.submittedAt + m.reviewWindow;
         const secondsRemaining = reviewDeadline - currentTime;
         const isExpired = isSubmitted && secondsRemaining <= 0;
+
+        const multisigVotes = m.multisigVotes || { client: false, freelancer: false, arbiter: false };
+        const totalVotesCount = (multisigVotes.client ? 1 : 0) + (multisigVotes.freelancer ? 1 : 0) + (multisigVotes.arbiter ? 1 : 0);
 
         return (
           <div
@@ -135,12 +145,19 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                   <div className="flex items-center gap-2 flex-wrap">
                     <h4 className="font-extrabold text-[#14181E] text-sm">{m.title}</h4>
                     <span className="text-xs font-mono font-bold text-[#14181E] px-2.5 py-0.5 rounded-full bg-[#EAE5DA] border border-[#DDD5C4]">
-                      {m.amount} ETH
+                      {m.amount}
                     </span>
+
+                    {/* GitHub Oracle Badge */}
+                    {m.gitCommitHash && (
+                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white flex items-center gap-1">
+                        <GitMerge className="w-3 h-3 text-[#B8F028]" /> GitHub CI Oracle: {m.gitCommitHash.slice(0, 7)}
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-gray-600 mt-1">{m.description}</p>
 
-                  {/* Submission Proof Link */}
+                  {/* Proof Link */}
                   {m.submissionProof && (
                     <div className="mt-2 flex items-center gap-2 text-xs">
                       <span className="text-gray-500 font-medium">Proof:</span>
@@ -156,19 +173,30 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                     </div>
                   )}
 
-                  {/* Dispute Reason */}
-                  {isDisputed && m.disputeReason && (
-                    <div className="mt-2 p-2.5 rounded-xl bg-rose-100/70 border border-rose-200 text-xs text-rose-900">
-                      <strong>Dispute Reason:</strong> {m.disputeReason}
+                  {/* Dispute Reason & 2-of-3 Multisig Votes */}
+                  {isDisputed && (
+                    <div className="mt-3 p-3 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-950 space-y-2">
+                      <div><strong>Dispute Reason:</strong> {m.disputeReason}</div>
+                      <div className="flex items-center gap-3 pt-1 text-[11px] font-bold">
+                        <span>2-of-3 Multisig Jury Votes ({totalVotesCount}/3):</span>
+                        <span className={`px-2 py-0.5 rounded-full ${multisigVotes.client ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                          Client {multisigVotes.client ? '✓' : '—'}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full ${multisigVotes.freelancer ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                          Freelancer {multisigVotes.freelancer ? '✓' : '—'}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full ${multisigVotes.arbiter ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                          Jury Arbiter {multisigVotes.arbiter ? '✓' : '—'}
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Milestone Status & Action Controls */}
+              {/* Status & Action Controls */}
               <div className="flex flex-col items-end gap-2 w-full sm:w-auto shrink-0">
                 
-                {/* Status Badges */}
                 {isApproved && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Client Approved
@@ -177,13 +205,13 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
 
                 {isAutoReleased && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B8F028] text-[#14181E] text-xs font-extrabold shadow-sm">
-                    <Zap className="w-3.5 h-3.5 fill-[#14181E]" /> Auto-Released ($0 Gas)
+                    <Zap className="w-3.5 h-3.5 fill-[#14181E]" /> Auto-Released (Aave Gas Sponsored)
                   </span>
                 )}
 
                 {isDisputed && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
-                    <AlertTriangle className="w-3.5 h-3.5" /> Disputed (Paused)
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-bold border border-rose-300">
+                    <AlertTriangle className="w-3.5 h-3.5" /> 2-of-3 Multisig Jury Voting
                   </span>
                 )}
 
@@ -193,7 +221,6 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                   </span>
                 )}
 
-                {/* Submitted: Show Countdown Timer & Auto-Release Controls */}
                 {isSubmitted && (
                   <div className="flex flex-col items-end gap-1.5 w-full">
                     {!isExpired ? (
@@ -212,20 +239,29 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                   </div>
                 )}
 
-                {/* Role Specific Action Buttons */}
+                {/* Role Specific Actions */}
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   
-                  {/* FREELANCER: Submit Work */}
                   {role === 'FREELANCER' && isPending && (
-                    <button
-                      onClick={() => setSubmittingMilestoneId(m.id)}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#14181E] hover:bg-[#252C36] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
-                    >
-                      <Send className="w-3.5 h-3.5 text-[#B8F028]" /> Submit Deliverable
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setSubmittingMilestoneId(m.id)}
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#14181E] hover:bg-[#252C36] text-white text-xs font-bold transition-all cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5 text-[#B8F028]" /> Submit Deliverable
+                      </button>
+
+                      {/* GitHub CI Oracle Simulator Button */}
+                      <button
+                        onClick={() => handleGitHubOracleMerge(m.id)}
+                        title="Simulate GitHub Pull Request Merge Event"
+                        className="flex items-center gap-1 px-3 py-2 rounded-full bg-slate-900 hover:bg-black text-[#B8F028] text-xs font-mono font-bold transition-all cursor-pointer"
+                      >
+                        <GitMerge className="w-3.5 h-3.5" /> GitHub CI PR Merge
+                      </button>
+                    </div>
                   )}
 
-                  {/* FREELANCER/ANYONE: Claim Auto-Release when review deadline expired */}
                   {isSubmitted && isExpired && (
                     <button
                       onClick={() => handleAutoRelease(m.id)}
@@ -235,17 +271,25 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                     </button>
                   )}
 
-                  {/* CLIENT: Approve Work */}
                   {role === 'CLIENT' && isSubmitted && (
                     <button
                       onClick={() => handleApprove(m.id)}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#14181E] hover:bg-[#252C36] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#14181E] hover:bg-[#252C36] text-white text-xs font-bold transition-all cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#B8F028]" /> Approve & Release
                     </button>
                   )}
 
-                  {/* CLIENT / FREELANCER: Raise Dispute */}
+                  {/* 2-of-3 Multisig Jury Voting Button */}
+                  {isDisputed && (
+                    <button
+                      onClick={() => handleVoteMultisig(m.id)}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md cursor-pointer"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" /> Cast Vote as {role} (2-of-3 Multisig)
+                    </button>
+                  )}
+
                   {(role === 'CLIENT' || role === 'FREELANCER') && isSubmitted && !isDisputed && (
                     <button
                       onClick={() => setDisputingMilestoneId(m.id)}
@@ -255,46 +299,13 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
                     </button>
                   )}
 
-                  {/* ARBITER: Resolve Dispute */}
-                  {role === 'ARBITER' && isDisputed && (
-                    <div className="flex items-center gap-1 bg-[#EAE5DA] p-1 rounded-full border border-[#DDD5C4]">
-                      <button
-                        onClick={() => handleResolve(m.id, 'FREELANCER')}
-                        className="px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold cursor-pointer"
-                      >
-                        Payout Freelancer
-                      </button>
-                      <button
-                        onClick={() => handleResolve(m.id, 'CLIENT')}
-                        className="px-3 py-1 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer"
-                      >
-                        Refund Client
-                      </button>
-                    </div>
-                  )}
-
-                  {/* FAST FORWARD DEADLINE DEMO BUTTON */}
                   {!isApproved && !isAutoReleased && !isDisputed && (
                     <button
                       onClick={() => handleFastForward(m.id)}
                       title="Simulate Review Deadline Expiry for Instant Demo"
                       className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#EAE5DA] hover:bg-[#DDD5C4] border border-[#C2B69F] text-[#14181E] text-[11px] font-mono font-bold transition-all cursor-pointer"
                     >
-                      <FastForward className="w-3 h-3 text-[#81B20F]" /> Fast-Forward Deadline
-                    </button>
-                  )}
-
-                  {/* Helpful role hint if button isn't visible for pending/submitted work */}
-                  {role === 'CLIENT' && isPending && (
-                    <button
-                      onClick={() => {
-                        escrowStore.setActiveRole('FREELANCER');
-                        setSubmittingMilestoneId(m.id);
-                        if (onToast) onToast('Switched to Freelancer role to submit deliverable!');
-                      }}
-                      className="text-[11px] text-gray-500 hover:text-black font-semibold underline flex items-center gap-1 cursor-pointer"
-                    >
-                      Submit work as Freelancer <ArrowRight className="w-3 h-3" />
+                      <FastForward className="w-3 h-3 text-[#81B20F]" /> Fast-Forward
                     </button>
                   )}
 
@@ -338,7 +349,7 @@ export function MilestoneTimeline({ escrowId, milestones, role, onToast }: Miles
             {disputingMilestoneId === m.id && (
               <div className="mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-3 shadow-sm">
                 <h5 className="text-xs font-bold text-rose-900 uppercase tracking-wider">
-                  Raise Dispute (Freezes Auto-Release)
+                  Raise Dispute (Opens 2-of-3 Multisig Jury Voting)
                 </h5>
                 <input
                   type="text"

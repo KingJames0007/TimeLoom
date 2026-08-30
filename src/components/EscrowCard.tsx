@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Escrow, MilestoneStatus } from '@/lib/types';
-import { UserRole } from '@/lib/escrowStore';
+import { UserRole, escrowStore } from '@/lib/escrowStore';
 import { MilestoneTimeline } from './MilestoneTimeline';
 import { 
   ChevronDown, 
@@ -13,7 +13,9 @@ import {
   Calendar, 
   CheckCircle, 
   Zap, 
-  ShieldCheck 
+  ShieldCheck,
+  TrendingUp,
+  Lock
 } from 'lucide-react';
 
 interface EscrowCardProps {
@@ -25,7 +27,6 @@ interface EscrowCardProps {
 export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
   const [isExpanded, setIsExpanded] = useState(true);
 
-  // Compute stats
   const completedMilestones = escrow.milestones.filter(
     (m) => m.status === MilestoneStatus.APPROVED || m.status === MilestoneStatus.AUTO_RELEASED || m.status === MilestoneStatus.RESOLVED
   ).length;
@@ -39,6 +40,11 @@ export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
     year: 'numeric',
   });
 
+  const handleSimulateAaveInterest = () => {
+    escrowStore.simulateAaveYieldAccrual(escrow.id);
+    if (onToast) onToast(`Aave V3 yield accrued! Interest skimmed into Escrow Paymaster Pool.`);
+  };
+
   return (
     <div className="rounded-3xl bg-white border border-[#E5E0D8] shadow-sm overflow-hidden mb-6 transition-all hover:shadow-md">
       
@@ -47,13 +53,16 @@ export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
         
         {/* Title & Metadata */}
         <div className="space-y-2">
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-mono px-3 py-0.5 rounded-full bg-[#14181E] text-white font-bold">
               Escrow #{escrow.id}
             </span>
+            <span className="text-xs font-extrabold px-3 py-0.5 rounded-full bg-cyan-100 text-cyan-900 border border-cyan-300 flex items-center gap-1">
+              <Lock className="w-3 h-3 text-cyan-700" /> {escrow.currency} (EIP-2612 Permit2)
+            </span>
             {escrow.isCompleted ? (
               <span className="text-xs font-semibold px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" /> Fully Completed
+                <CheckCircle className="w-3 h-3" /> Completed
               </span>
             ) : (
               <span className="text-xs font-bold px-3 py-0.5 rounded-full bg-[#B8F028] text-[#14181E] flex items-center gap-1">
@@ -69,26 +78,43 @@ export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
           <p className="text-xs text-gray-600 max-w-3xl leading-relaxed">{escrow.description}</p>
         </div>
 
-        {/* Amount & Gas Pool Summary Box */}
-        <div className="flex items-center gap-4 bg-[#F5F2EB] p-3.5 rounded-2xl border border-[#E5E0D8] shrink-0">
+        {/* Amount, Gas Pool & Aave Yield Summary Box */}
+        <div className="flex items-center gap-3 bg-[#F5F2EB] p-3.5 rounded-2xl border border-[#E5E0D8] shrink-0 flex-wrap">
           <div className="text-right">
             <div className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Escrow Value</div>
-            <div className="text-xl font-extrabold text-[#14181E] font-mono">{escrow.totalAmount} ETH</div>
+            <div className="text-lg font-extrabold text-[#14181E] font-mono">{escrow.totalAmount} {escrow.currency}</div>
           </div>
 
           <div className="h-8 w-[1px] bg-[#DDD5C4]" />
 
           <div className="text-right">
             <div className="text-[10px] text-[#81B20F] uppercase font-bold tracking-wider flex items-center gap-1">
-              <Fuel className="w-3 h-3 text-[#81B20F]" /> Gas Pool
+              <TrendingUp className="w-3 h-3 text-[#81B20F]" /> Aave Yield
             </div>
-            <div className="text-base font-bold text-gray-800 font-mono">{escrow.gasSponsorPool} ETH</div>
+            <div className="text-xs font-extrabold text-[#81B20F] font-mono">+{escrow.aaveYieldEarned} {escrow.currency}</div>
           </div>
+
+          <div className="h-8 w-[1px] bg-[#DDD5C4]" />
+
+          <div className="text-right">
+            <div className="text-[10px] text-gray-700 uppercase font-bold tracking-wider flex items-center gap-1">
+              <Fuel className="w-3 h-3 text-indigo-600" /> Gas Pool
+            </div>
+            <div className="text-xs font-bold text-gray-900 font-mono">{escrow.gasSponsorPool} {escrow.currency}</div>
+          </div>
+
+          <button
+            onClick={handleSimulateAaveInterest}
+            title="Simulate idle collateral interest accrual in Aave V3 Pool"
+            className="px-2.5 py-1 rounded-full bg-[#14181E] hover:bg-black text-[#B8F028] text-[10px] font-bold transition-all ml-1 cursor-pointer"
+          >
+            + Aave Yield
+          </button>
         </div>
 
       </div>
 
-      {/* Account Info Bar */}
+      {/* Account Info & Multisig Bar */}
       <div className="px-6 py-3 bg-[#F0EBE1] border-b border-[#E5E0D8] flex flex-wrap items-center justify-between gap-4 text-xs text-gray-600">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-1.5 font-mono">
@@ -99,8 +125,14 @@ export function EscrowCard({ escrow, role, onToast }: EscrowCardProps) {
 
           <div className="flex items-center gap-1.5 font-mono">
             <Briefcase className="w-3.5 h-3.5 text-[#81B20F]" />
-            <span className="text-gray-500">Freelancer AA:</span>
+            <span className="text-gray-500">Freelancer Passkey:</span>
             <span className="text-[#14181E] font-bold">{escrow.freelancerAddress.slice(0, 6)}...{escrow.freelancerAddress.slice(-4)}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 font-mono">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+            <span className="text-gray-500">2-of-3 Jury Arbiter:</span>
+            <span className="text-gray-800 font-medium">{escrow.arbiterAddress.slice(0, 6)}...{escrow.arbiterAddress.slice(-4)}</span>
           </div>
         </div>
 

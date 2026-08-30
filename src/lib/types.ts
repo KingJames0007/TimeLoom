@@ -8,26 +8,38 @@ export enum MilestoneStatus {
   REFUNDED = 6,
 }
 
+export type CurrencyType = 'ETH' | 'USDC';
+
 export interface Milestone {
   id: number;
   title: string;
   description: string;
-  amount: string; // ETH string, e.g. "0.5"
+  amount: string; // ETH or USDC string
   status: MilestoneStatus;
-  submittedAt: number; // Unix timestamp in seconds
-  reviewWindow: number; // Duration in seconds (e.g., 60s for demo, 259200 for 3 days)
+  submittedAt: number;
+  reviewWindow: number;
   submissionProof: string;
+  gitCommitHash?: string; // GitHub Webhook Oracle verified commit
   disputeReason?: string;
+  multisigVotes?: {
+    client: boolean;
+    freelancer: boolean;
+    arbiter: boolean;
+  };
 }
 
 export interface Escrow {
   id: number;
   clientAddress: string;
   freelancerAddress: string;
+  arbiterAddress: string; // 3rd multisig key
   title: string;
   description: string;
-  totalAmount: string; // ETH string
-  gasSponsorPool: string; // ETH string
+  totalAmount: string;
+  gasSponsorPool: string;
+  aaveYieldEarned: string; // Accrued interest from Aave V3 yield pool
+  currency: CurrencyType;
+  permit2BatchUsed?: boolean; // EIP-2612 Permit2 1-click signature
   isCompleted: boolean;
   createdAt: number;
   milestones: Milestone[];
@@ -42,6 +54,8 @@ export interface SmartAccountInfo {
   isSponsored: boolean;
   sessionKeyActive: boolean;
   sessionKeyExpiry?: number;
+  isPasskeyWebAuthn: boolean; // Native WebAuthn FaceID / TouchID
+  passkeyCredentialId?: string;
 }
 
 export interface UserOperationLog {
@@ -60,4 +74,5 @@ export interface UserOperationLog {
   timestamp: number;
   txHash?: string;
   targetMethod: string;
+  permit2Signed?: boolean;
 }
